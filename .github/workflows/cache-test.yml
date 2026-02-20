@@ -1,0 +1,32 @@
+name: Cache Dependency Test
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  test-cache:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Cache Dependencies
+        id: cache-step
+        uses: actions/cache@v4
+        with:
+          path: ~/dummy-data
+          # Using the specific key required by your prompt
+          key: cache-70df9c8
+
+      - name: Create dummy data if miss
+        if: steps.cache-step.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/dummy-data
+          echo "Data to be cached" > ~/dummy-data/seed.txt
+
+      - name: prime-cache-70df9c8
+        run: |
+          echo "Cache hit status: ${{ steps.cache-step.outputs.cache-hit }}"
